@@ -204,6 +204,23 @@ void ddiffFacV(double *y, double *x, double *ap, double *ai,
 #define LOGZERO (-1e10)          /* stand-in for log(0); keeps arithmetic finite */
 #define LOGFLOOR (-690.7755279)  /* log(1e-300): the original per-subject floor  */
 
+/* A subject whose likelihood is 0 at every node (or NaN) has log L = -Inf. */
+/* So that -2LL stays finite for the optimizer, such a subject adds        */
+/* LOGFLOOR per answered item to the total: far below any real log L       */
+/* (a density of 1e-300 for every response), so the optimizer never        */
+/* prefers it. Such subjects are flat (gradient 0). Any finite log L,      */
+/* however small (long tests, RTs in ms), is used as is.                   */
+/* (Before 1.6.0 every subject with log L <= LOGFLOOR counted as failed    */
+/* and added LOGFLOOR: zero gradient, frozen adaptive grids, and a total   */
+/* that improved when real subjects were pushed to zero likelihood.)       */
+static double sum_term(double l, const double *y, int i, int n, int J)
+{
+  if (R_FINITE(l)) return l;
+  int k = 0;
+  for (int j = 0; j < J; j++) if (y[i + j*n] != -999) k++;
+  return LOGFLOOR * (k > 0 ? k : 1);
+}
+
 /* Navarro & Fuss (2009) series for the standardized density at w=.5,   */
 /* u = t/a^2. Logic identical to the original ddiff().                  */
 static double nf_series(double yy, double eps)
@@ -266,11 +283,11 @@ static double node_lse(const double *lp, const double *logw, int nq2)
 {
   double m = -INFINITY;
   for (int q = 0; q < nq2; q++) { double z = lp[q] + logw[q]; if (z > m) m = z; }
-  if (!(m > 0.5*LOGZERO) || !R_FINITE(m)) return LOGFLOOR;   /* all zero / NaN */
+  if (!(m > 0.5*LOGZERO) || !R_FINITE(m)) return R_NegInf;   /* all zero / NaN */
   double s = 0.0;
   for (int q = 0; q < nq2; q++) s += exp(lp[q] + logw[q] - m);
   double r = m + log(s);
-  return R_FINITE(r) ? r : LOGFLOOR;
+  return R_FINITE(r) ? r : R_NegInf;
 }
 
 /* Per-subject: fill logf[j*nq2 + q] for all items and lp[q]; return logL. */
@@ -322,8 +339,8 @@ void LLdiff(double *y, double *x, int *N, int *nit, double *ai, double *vi,
 
   double s = 0.0;
   for (int i = 0; i < n; i++) {
-    s += logL[i];
-    LL[i] = (logL[i] <= LOGFLOOR) ? 1e-300 : exp(logL[i]);
+    s += sum_term(logL[i], y, i, n, J);
+    LL[i] = logL[i];                         /* per-subject log L (-Inf: zero likelihood) */
   }
   *ou = -2.0 * s;
 }
@@ -382,7 +399,7 @@ void DERdiff(double *y, double *x, int *N, int *nit, int *constrain,
                     jt ? xterP[j] : xter[j], nA, nV, Q, *model, *epsAlt, fP);
           for (int q = 0; q < nq2; q++) lpP[q] += fP[q] - f[q];
         }
-        dL[(size_t)i*P + (p-1)] = any ? -2.0*(node_lse(lpP, logw, nq2) - l0)/d : 0.0;
+        dL[(size_t)i*P + (p-1)] = any ? -2.0*(sum_term(node_lse(lpP, logw, nq2), y, i, n, J) - sum_term(l0, y, i, n, J))/d : 0.0;
       }
     }
     free(logf); free(lp); free(lpP); free(fP);
@@ -390,8 +407,8 @@ void DERdiff(double *y, double *x, int *N, int *nit, int *constrain,
 
   double s = 0.0;
   for (int i = 0; i < n; i++) {
-    s += logL[i];
-    LL[i] = (logL[i] <= LOGFLOOR) ? 1e-300 : exp(logL[i]);
+    s += sum_term(logL[i], y, i, n, J);
+    LL[i] = logL[i];                         /* per-subject log L (-Inf: zero likelihood) */
   }
   *ou = -2.0 * s;
   for (int p = 0; p < P; p++) {
@@ -512,7 +529,7 @@ void DERdiffAn(double *y, double *x, int *N, int *nit, int *constrain,
       }
       double l0 = node_lse(lp, logw, nq2);
       logL[i] = l0;
-      if (l0 <= LOGFLOOR) continue;          /* floored subject: flat, gradient 0 */
+      if (!R_FINITE(l0)) continue;           /* zero likelihood: flat, gradient 0 */
       for (int q = 0; q < nq2; q++) lp[q] = exp(lp[q] + logw[q] - l0);   /* posterior weights */
 
       /* pass 2: accumulate weighted derivatives */
@@ -553,8 +570,8 @@ void DERdiffAn(double *y, double *x, int *N, int *nit, int *constrain,
 
   double s = 0.0;
   for (int i = 0; i < n; i++) {
-    s += logL[i];
-    LL[i] = (logL[i] <= LOGFLOOR) ? 1e-300 : exp(logL[i]);
+    s += sum_term(logL[i], y, i, n, J);
+    LL[i] = logL[i];                         /* per-subject log L (-Inf: zero likelihood) */
   }
   *ou = -2.0 * s;
   for (int p = 0; p < P; p++) deriv[p] = 0.0;
@@ -639,17 +656,17 @@ static double aq_subject(int i, const double *y, const double *x, int n, int J,
   }
   double m = -INFINITY;
   for (int q = 0; q < nq2; q++) if (lp[q] > m) m = lp[q];
-  double l0 = LOGFLOOR;
+  double l0 = R_NegInf;
   if (m > 0.5*LOGZERO && R_FINITE(m)) {
     double s = 0.0;
     for (int q = 0; q < nq2; q++) s += exp(lp[q] - m);
     l0 = m + log(s);
-    if (!R_FINITE(l0)) l0 = LOGFLOOR;
+    if (!R_FINITE(l0)) l0 = R_NegInf;
   }
   if (g) for (int k = 0; k < 3*J + 2; k++) g[k] = 0.0;
-  if (l0 <= LOGFLOOR) {                    /* floored subject: flat, keep old nodes */
+  if (!R_FINITE(l0)) {                     /* zero likelihood: flat, keep old nodes */
     if (mom) { mom[0] = muA; mom[1] = sA; mom[2] = muV; mom[3] = sV; }
-    return LOGFLOOR;
+    return R_NegInf;
   }
   for (int q = 0; q < nq2; q++) lp[q] = exp(lp[q] - l0);   /* posterior weights */
 
@@ -741,8 +758,8 @@ static void aq_driver(int what, double *y, double *x, int *N, int *nit, int *con
 
   double s = 0.0;
   for (int i = 0; i < n; i++) {
-    s += logL[i];
-    if (LL) LL[i] = (logL[i] <= LOGFLOOR) ? 1e-300 : exp(logL[i]);
+    s += sum_term(logL[i], y, i, n, J);
+    if (LL) LL[i] = logL[i];                 /* per-subject log L (-Inf: zero likelihood) */
   }
   if (ou) *ou = -2.0 * s;
   if (what == 1) {

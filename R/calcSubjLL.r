@@ -1,3 +1,4 @@
+ # per-subject marginal log-likelihood (-Inf where the likelihood is 0 at every node)
  calcSubjLL=function(pars,rt,x,N,nit,model,A,W,nq,eps,delta,start,constrain,aq=NULL){
     par=rep(999,3*nit+2)
     par[constrain!=0]=pars[constrain]

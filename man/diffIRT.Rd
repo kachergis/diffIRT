@@ -128,7 +128,9 @@ diffIRT(rt, x, model="D", constrain=NULL,
    \item{ BIC}{ BIC }
    \item{ sBIC}{ sample size adjusted BIC }
    \item{ DIC}{ DIC }
-   \item{ subjLL}{ a vector of size \code{N} containing the individual contribution of each subject to the marginal likelihood of the model.}
+   \item{ subjLL}{ a vector of size \code{N} containing the individual contribution of each subject to the marginal likelihood of the model
+        (1e-300 for subjects whose likelihood is numerically 0; very small likelihoods underflow to 0, so use \code{subjlogLik}).}
+   \item{ subjlogLik}{ a vector of size \code{N} with each subject's marginal log-likelihood (\code{-Inf} where the likelihood is numerically 0).}
    \item{ hist}{ a matrix containing the history of the optimisation procedure. First row contains the starting values. Next rows
         contain the successive optimizations using the different number of quadrature points as specified in \code{control}. Final
         4 columns contain \code{LL} (-2 times the log-marginal likelihood at convergence), \code{converg} (the convergence status returned by optim,

@@ -23,6 +23,7 @@ below. Where the old behaviour can be restored, the setting is given.
 | `factest()` uses each person's adaptive grid | Scores and SEs more accurate: with 20 items, theta scores moved by up to 0.19 and SEs by up to 37% relative to a 61-point reference; now within ~1e-3 | `factest(control = list(adaptive = FALSE))` |
 | `RespFit()` | Mr changes for the Q model; df changes for both models; p-values change | — |
 | Input validation | Data that were silently accepted now give an error (responses other than 0/1/NA, non-positive RTs) | Recode the data |
+| Subjects with log-likelihood below log(1e-300) (long tests, RTs in milliseconds) | Fits that stopped at their starting values now reach the optimum; estimates no longer depend on the time unit | — |
 
 ### Details
 
@@ -188,6 +189,18 @@ below. Where the old behaviour can be restored, the setting is given.
   traditional diffusion model, `diffIRT()` failed with "object 'sap' not found" unless
   `omega[gamma]` was fixed. A typo in the same code also tested `omega[gamma]` where it
   meant `omega[theta]`.
+* **Long tests and RTs in milliseconds.** Each subject's likelihood was floored at
+  1e-300, and every subject at or below the floor was treated as numerically
+  intractable: no contribution to the gradient, and an adaptive grid that never moved.
+  With RTs in milliseconds, each response adds about −7 to log L, so with 100 items
+  nearly every subject was at the floor. The fit then stopped at its starting values
+  after one step and reported convergence, without a warning. Only subjects whose
+  likelihood is 0 at every node are now treated as failed. Such a subject adds
+  log(1e-300) per answered item to the total, which is below any real value, so the
+  optimizer never prefers it. With 100 items, the fit in milliseconds now matches the
+  fit in seconds: −2LL differs only by the change of units, and the estimates agree
+  within 1%. The C routines now return each subject's log-likelihood. `diffIRT()` adds
+  it as `subjlogLik`, and `nr_fail` counts the subjects with log L = −Inf.
 * **More input checks.** Items with no observed responses, and `control$eps` outside
   (0, 1), now give a clear error. `eps = 0` used to make the series loop run without end.
 * **`nobs()`** returned an object of class `"nobs"` instead of a number. **`anova()`**
@@ -249,9 +262,12 @@ below. Where the old behaviour can be restored, the setting is given.
     so no bootstrap or refitting is needed. df = 2 × bins − 1 per item.
   * `PersonFit(object, nsim = 1000)` gives each person's marginal log-likelihood with a
     Monte Carlo p-value. The reference is persons simulated from the fitted model with
-    the same items answered. It also reports a standardized `lz`.
+    the same items answered. It also reports a standardized `lz`. Each log-likelihood is
+    computed on an adaptive grid with 5 re-centrings starting from the prior. With 20
+    items it is within 0.002 of a 61-point grid, against up to 0.5 for a fixed
+    11-point grid (`control = list(adaptive = FALSE)`). This takes about 3 times as long.
   * Calibration and power (`sim/fit_statistics.R`: 100 replications, N = 500, 10 items,
-    10% missing; rejection rates at .05):
+    10% missing; rejection rates at .05; `PersonFit` with the fixed 11-point grid):
 
     | Condition | `RTFit` item | `RTFit` overall | `PersonFit` |
     |---|---|---|---|

@@ -193,13 +193,15 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=FALSE, control=
     hist[i+1,npars+4]=res$counts[2]
   }
 
-  subjLL=calcSubjLL(pars,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,aq=aq)
+  subjlogLik=calcSubjLL(pars,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,aq=aq)
   if(con$diagnostic){ 
     derivs=deriv(pars,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,grad=con$grad,aq=aq)
     cat("\nvector of first-order derivatives at parameter estimates:\n")
     print(derivs)
   } else derivs=NULL
-  nr_fail=sum((subjLL==1e-300)*1)
+  # zero likelihood at every node; reported as 1e-300 in subjLL, as in earlier versions
+  nr_fail=sum(!is.finite(subjlogLik))
+  subjLL=ifelse(is.finite(subjlogLik),exp(subjlogLik),1e-300)
   if(nr_fail!=0) warning("For ",nr_fail," subjects, the likelihood is numerically intractable. This may have resulted in an unstable solution, ",
     "and likelihood ratio tests cannot be trusted. Consider different starting values, or check the data.",call.=FALSE)
   par=rep(999,3*nit+2)
@@ -235,7 +237,7 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=FALSE, control=
   rt[rt==-999]=NA
   x[x==-999]=NA
   diffRES=list(model=model,N=N,nit=nit,rt=rt,score=x,start.val=s0,par=par,par.log=par.log,se=se,
-  std.err=std.err,hessian=hessian,totLL=res$value, npars=npars,AIC=AIC,BIC=BIC,sBIC=sBIC,DIC=DIC,subjLL=subjLL,hist=hist,
+  std.err=std.err,hessian=hessian,totLL=res$value, npars=npars,AIC=AIC,BIC=BIC,sBIC=sBIC,DIC=DIC,subjLL=subjLL,subjlogLik=subjlogLik,hist=hist,
   nq=nq,aq=aq,conv=res$convergence,nr_fail=nr_fail,gradient=derivs,constrain=constrain,control=con,W=W, A=A)
   class(diffRES)<-"diffIRT"
   return(diffRES)
