@@ -19,6 +19,15 @@
   \item{\dots}{ additional parameters, currently not used.}
 }
 
+\value{
+  The table of fit indices and the likelihood ratio test, a data frame, invisibly. It is printed.
+}
+\details{
+  The likelihood ratio statistic is the difference in -2 log-likelihood, referred to a chi-square
+  distribution with the difference in the number of free parameters as its degrees of freedom. A warning is given
+  when the two models were fitted to different data.
+}
+
 \author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
 
 \seealso{

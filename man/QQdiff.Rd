@@ -47,7 +47,7 @@ van der Maas, H.L.J., Molenaar, D., Maris, G., Kievit, R.A., & Borsboom, D. (201
 On the Relation Between Process Models for 	Decision Making and Latent Variable Models for Individual Differences. 
 \emph{Psychological Review}, \bold{118}, 339-356.
 }
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Version 1.6.0 (faster quantiles, corrected predicted density): George Kachergis.}
 
 \seealso{  
 \code{\link{diffIRT}} for fitting diffusion IRT models.

@@ -54,7 +54,7 @@ simdiff(N,nit,ai=NULL,vi=NULL,gamma=NULL,theta=NULL,ter=NULL,
 Tuerlinckx, F., Maris, E., Ratcliff, R., & De Boeck, P. (2001). A comparison of four methods 
 for simulating the diffusion process. \emph{Behavior Research Methods, Instruments & Computers}, \bold{33}, 443-456.
 }
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Arguments \code{omega}, \code{rho} and \code{miss}: George Kachergis.}
 
 \seealso{  
 \code{\link{diffIRT}} for fitting diffusion IRT models.

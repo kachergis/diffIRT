@@ -51,6 +51,8 @@ PersonFit(object, nsim=1000, seed=NULL, control=list())
     p-value \code{p} and the number of answered items \code{items}.}
   \item{nsim, nq, adaptive}{ As used.}
 }
+\author{George Kachergis}
+
 \seealso{
 \code{\link{RTFit}} and \code{\link{RespFit}} for item fit, \code{\link{factest}} for person parameters.
 }

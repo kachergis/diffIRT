@@ -96,9 +96,9 @@ diffIRT(rt, x, model="D", constrain=NULL,
     set using the \code{eps} setting within the \code{control} argument. Because the number of terms changes with
     the response time and parameters, the truncated sum makes the likelihood jump slightly; with \code{eps=0.01}
     (the default in diffIRT 1.5 and earlier) these jumps occasionally stopped the optimizer short of the maximum. With the default
-    1e-6, -2LL is about 2 higher than with 0.01 (it is more accurate), while estimates change by less than 0.01. To facilitated numerical estimation, the natural logarithm 
+    1e-6, -2LL is about 2 higher than with 0.01 (it is more accurate), while estimates change by less than 0.01. To facilitate numerical estimation, the natural logarithm 
     of the parameters that are strictly positive are estimated (i.e., \code{log(a[i])}, \code{log(Ter[i])}, 
-    \code{log(omega[gamma])}, \code{log(omega[theta])}, and \code{log(v[i])} in the Q-diffusion model). However, in the output 
+    \code{log(omega[gamma]^2)}, \code{log(omega[theta]^2)}, and \code{log(v[i])} in the Q-diffusion model). However, in the output 
     the parameters are transformed back to their original scale. In addition, if \code{se=TRUE}, 
     standard errors for the original parameters are calculated from the standard errors 
     of the transformed parameters using the delta method.
@@ -136,6 +136,15 @@ diffIRT(rt, x, model="D", constrain=NULL,
         4 columns contain \code{LL} (-2 times the log-marginal likelihood at convergence), \code{converg} (the convergence status returned by optim,
         \code{func} (the number of likelihood evaluations by \code{optim}), and \code{gradient} (the number of gradient evaluations by \code{optim}).}
    \item{ conv}{ integer convergence status returned by \link{optim}}
+   \item{ hessian}{ if \code{se=TRUE}, the Hessian of -2 times the log-likelihood with respect to the free parameters on
+        the internal (log) scale; see \code{\link{vcov.diffIRT}}.}
+   \item{ aq}{ with adaptive quadrature, each subject's grid: a list with the posterior means and standard deviations
+        (\code{muA}, \code{sA}) of log boundary separation and (\code{muV}, \code{sV}) of the drift latent variable.
+        Used by \code{\link{factest}}, \code{\link{RTFit}} and \code{\link{PersonFit}}; \code{NULL} without adaptive quadrature.}
+   \item{ constrain, control}{ the constraints and control settings used.}
+   \item{ model, N, nit}{ the model (1 = D, 2 = Q), the number of subjects and the number of items.}
+   \item{ rt, score}{ the data.}
+   \item{ gradient}{ if \code{control$diagnostic=TRUE}, the gradient of -2 times the log-likelihood at the estimates.}
    \item{ nr_fail}{ the number of subjects for which the likelihood function was intractable (i.e., for these subjects, the log-likelihood approaches 
     minus infinity). This could be due to the starting values, or due to extremely fast response times.}
 }
@@ -157,7 +166,7 @@ Wagenmakers, E. J., Van Der Maas, H. L., & Grasman, R. P. (2007). An EZ-diffusio
 \emph{Psychonomic Bulletin & Review}, \bold{14}, 3-22.
 
 }
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Version 1.6.0 (faster likelihood, analytic gradient, adaptive quadrature, restarts, corrected standard errors): George Kachergis.}
 
 \seealso{  
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.

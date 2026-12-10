@@ -8,3 +8,7 @@ src_orig/*.so
 .Rproj.user
 *.Rcheck/
 diffIRT_*.tar.gz
+vignettes/*.html
+vignettes/*.R
+doc/
+Meta/

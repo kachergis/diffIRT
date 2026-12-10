@@ -7,7 +7,8 @@ Authors@R: c(
     person("Dylan", "Molenaar", role = c("aut", "cre"), email = "d.molenaar@uva.nl"),
     person("George", "Kachergis", role = "aut"))
 Depends: R (>= 3.5.0), statmod
-Suggests: testthat (>= 3.0.0)
+Suggests: testthat (>= 3.0.0), knitr, rmarkdown
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Description: Fits diffusion-based item response theory models to response and
         response time data by marginal maximum likelihood, as described in

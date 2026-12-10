@@ -61,6 +61,8 @@ Maydeu-Olivares, A., & Joe, H. (2005). Limited- and full-information estimation 
 Moore, D.S., & Spruill, M.C. (1975). Unified large-sample theory of general chi-squared statistics for tests of fit.
 \emph{The Annals of Statistics}, \bold{3}, 599-616.
 }
+\author{George Kachergis}
+
 \seealso{
 \code{\link{RespFit}} for the fit of the responses, \code{\link{QQdiff}} for QQ-plots of the response times,
 \code{\link{PersonFit}} for person fit.

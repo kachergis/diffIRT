@@ -1,6 +1,7 @@
 # diffIRT 1.6.0
 
-Changes since diffIRT 1.5 (CRAN, 2015). Model fits are 20–60x faster with the
+Changes since diffIRT 1.5 (CRAN, 2015). The changes in this version are by George
+Kachergis, with Dylan Molenaar. George Kachergis is now a package author. Model fits are 20–60x faster with the
 original (non-adaptive) quadrature. The new default, adaptive quadrature, costs about
 twice that but removes a bias in `omega[gamma]`. Factor scores are about 1,000x faster,
 and the `RespFit()` test now works for long tests. Several long-standing bugs are fixed,
@@ -332,6 +333,11 @@ below. Where the old behaviour can be restored, the setting is given.
 * **New R function:** `aqMoments`.
 * **Removed:** `fitPred`, `fitDeriv` and `fitOrders`, which only the old `RespFit()`
   used.
+* **Documentation.** New vignette, "Getting started with diffIRT" (`vignette("diffIRT")`).
+  It is a full analysis: fitting, constraints, model comparison, person scores, model
+  fit, and prediction. `print()`, `vcov()`, `logLik()` and `nobs()` for `diffIRT` fits,
+  and `print()`/`summary()` for `RespFit`, are documented. The help page of `vcov()`
+  states the scale of its parameters. `?factest` states the scale of `start`.
 * **Packaging:** `testthat` is in Suggests; `.Rbuildignore` excludes development files
   (`src_orig/`, `benchmark.R`, `sim/`, `extra/`, PDFs). DESCRIPTION uses `Authors@R`,
   CITATION uses `bibentry()`, and references use the JSS DOI. Native routines are

@@ -43,6 +43,8 @@
   \code{simulate}: a list of \code{nsim} datasets, each as returned by \code{\link{simdiff}}, with attribute
   \code{"seed"}.
 }
+\author{George Kachergis}
+
 \seealso{\code{\link{diffIRT}}, \code{\link{factest}}, \code{\link{simdiff}}}
 \examples{
 \donttest{

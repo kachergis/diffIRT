@@ -1,5 +1,7 @@
 \name{RespFit}
 \alias{RespFit}
+\alias{print.RespFit}
+\alias{summary.RespFit}
 
 \title{
   Assessing diffIRT model fit for the responses using limited information goodness-of-fit testing}
@@ -9,10 +11,15 @@
 
 \usage{
 RespFit(object, order=2)
+\method{print}{RespFit}(x, \dots)
+\method{summary}{RespFit}(object, \dots)
 }
 \arguments{
-  \item{object}{ A \code{diffIRT} object for which the Maydeu-Olivares & Joe test needs to be conducted.}
+  \item{object}{ A \code{diffIRT} object for which the Maydeu-Olivares & Joe test needs to be conducted
+    (for \code{summary}, a \code{RespFit} object).}
   \item{order}{ Integer; The order of the moments to be compared see \bold{details}.}
+  \item{x}{ A \code{RespFit} object.}
+  \item{\dots}{ Not used.}
   }
 
 \details{
@@ -49,7 +56,8 @@ observed moments downward.}
   \item{Mr}{ The test statistic.}
   \item{df}{ Degrees of freedom.}
   \item{order}{ Order of the test statistic.}
-  
+  \code{print} shows the overall test and \code{summary} also the observed and predicted moments; both return
+  their argument invisibly.
 }
 \references{ 
 Maydeu-Olivares, A., & Joe, H. (2005). Limited and full information estimation and testing in 2n contingency tables: 
@@ -59,7 +67,7 @@ A unified framework. \emph{Journal of the American Statistical Association}, \bo
 	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. \doi{10.18637/jss.v066.i04}.
 }
 
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Version 1.6.0 (computation for long tests, corrected Q-model derivatives and degrees of freedom, missing data): George Kachergis.}
 
 \seealso{  
 \code{\link{QQdiff}} for model fit assessment of the response times.
