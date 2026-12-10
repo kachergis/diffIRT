@@ -2,7 +2,7 @@
 \alias{simdiffT}
 
 \title{
-  Simulate data according to the traditional diffusion model.}
+  Simulate data according to the traditional diffusion model}
 \description{
   This function simulates responses and response time data according to the traditional diffusion model for a single subject on
   a given number of trails. The parameters of the traditional diffusion model include: boundary separation, mean drift rate, 
@@ -38,8 +38,8 @@ simdiffT(N,a,mv,sv,ter,vp,max.iter=19999,eps=1e-15)
   \item{x}{ the simulated matrix of responses}
 }
 \references{ 
-	Molenaar, D., Tuerlinkcx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
-	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. URL \url{http://www.jstatsoft.org/v66/i04/}.
+	Molenaar, D., Tuerlinckx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
+	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. \doi{10.18637/jss.v066.i04}.
 
 Tuerlinckx, F., Maris, E., Ratcliff, R., & De Boeck, P. (2001). A comparison of four methods 
 for simulating the diffusion process. \emph{Behavior Research Methods, Instruments & Computers}, \bold{33}, 443-456.
@@ -50,9 +50,9 @@ for simulating the diffusion process. \emph{Behavior Research Methods, Instrumen
 \code{\link{diffIRT}} for fitting diffusion IRT models.
 }
 \examples{
-\dontrun{
+\donttest{
 
-# simulate data accroding to the traditional diffusion model
+# simulate data according to the traditional diffusion model
 set.seed(1310)
 a=2
 v=1

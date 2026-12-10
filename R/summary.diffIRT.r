@@ -32,11 +32,12 @@ summary.diffIRT = function(object,digits=3,...){
   cat("\n")
   cat("---MODEL FIT STATISTICS---\n")
   cat("-2 x logLikelihood:", round(x$totLL,3), "\n")
-  cat("\nno. of parameters:", x$npar,"\n")
+  cat("\nno. of parameters:", x$npars,"\n")
   cat("AIC: ",round(x$AIC,3),"\n")
   cat("BIC: ",round(x$BIC,3),"\n")
   cat("sBIC:",round(x$sBIC,3),"\n")
   cat("DIC: ",round(x$DIC,3),"\n")
   cat("---------------------------\n")
+  invisible(object)
  }
  

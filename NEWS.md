@@ -1,4 +1,4 @@
-# diffIRT 1.5.9000 (development version)
+# diffIRT 1.6.0
 
 Changes since diffIRT 1.5 (CRAN, 2015). Model fits are 20–60x faster with the
 original (non-adaptive) quadrature. The new default, adaptive quadrature, costs about
@@ -178,6 +178,33 @@ below. Where the old behaviour can be restored, the setting is given.
 * **`benchmark.R`** passed `-fopenmp` only to the linker, so its "OpenMP" build ran
   serially.
 
+* **Constraint labels out of order.** `diffIRT()` assumed the labels in `constrain` were
+  numbered in order of first appearance. With any other numbering (e.g. `constrain =
+  (3*nit+2):1`), starting values went to the wrong parameters and the columns of `hist`
+  were mislabelled. The fit could then stop at a much worse point and still report
+  convergence: in one example, −2LL was 2778 instead of 2146. Labels may now be in any
+  order.
+* **One response per person.** When every person answers exactly one item, as in the
+  traditional diffusion model, `diffIRT()` failed with "object 'sap' not found" unless
+  `omega[gamma]` was fixed. A typo in the same code also tested `omega[gamma]` where it
+  meant `omega[theta]`.
+* **More input checks.** Items with no observed responses, and `control$eps` outside
+  (0, 1), now give a clear error. `eps = 0` used to make the series loop run without end.
+* **`nobs()`** returned an object of class `"nobs"` instead of a number. **`anova()`**
+  now returns its table invisibly, and `print()`/`summary()` methods return their
+  argument invisibly. `anova()` and `summary()` no longer rely on partial matching of
+  `$npars`.
+* **`QQdiff()`** now restores the graphics settings (`par(mfrow)`) on exit, and rejects
+  item numbers below 1.
+* **Predicted density with missing RTs.** The C routine behind `QQdiff()` reused the
+  previous density for a missing RT. Current callers never pass missing RTs.
+* **`factest(se = TRUE)`** returns NA, instead of Inf or NaN, for a standard error whose
+  curvature is not positive.
+* Progress messages ("Fitting ...", optimizer restarts) use `message()`, and problems
+  (intractable likelihoods, singular moment covariance, parameters outside the model in
+  `simdiff()`) use `warning()`. Before, these were printed with `cat()` and could not
+  be suppressed.
+
 ## New options
 
 * `diffIRT(control = list(...))`:
@@ -290,7 +317,12 @@ below. Where the old behaviour can be restored, the setting is given.
 * **Removed:** `fitPred`, `fitDeriv` and `fitOrders`, which only the old `RespFit()`
   used.
 * **Packaging:** `testthat` is in Suggests; `.Rbuildignore` excludes development files
-  (`src_orig/`, `benchmark.R`, `sim/`, `extra/`, PDFs).
+  (`src_orig/`, `benchmark.R`, `sim/`, `extra/`, PDFs). DESCRIPTION uses `Authors@R`,
+  CITATION uses `bibentry()`, and references use the JSS DOI. Native routines are
+  registered (`src/init.c`), and dynamic symbol lookup is off.
+* **At most two threads under `R CMD check`.** When `_R_CHECK_LIMIT_CORES_` is set (as
+  by `R CMD check --as-cran`), the package starts with at most 2 OpenMP threads, as CRAN
+  policy requires. `control$threads` still overrides this.
 * **OpenMP setup.** `src/Makevars` uses `$(SHLIB_OPENMP_CFLAGS)`. On macOS, OpenMP
   needs a compiler that supports it (e.g. Homebrew LLVM via `~/.R/Makevars`); with
   Apple clang the package builds and runs serially. `omp.h` is no longer included.

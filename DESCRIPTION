@@ -1,25 +1,25 @@
 Package: diffIRT
 Type: Package
 Title: Diffusion IRT Models for Response and Response Time Data
-Version: 1.5.9000
-Date: 2026-11-12
-Author: Dylan Molenaar
-Maintainer: Dylan Molenaar <d.molenaar@uva.nl>
-Depends: statmod
+Version: 1.6.0
+Date: 2026-12-10
+Authors@R: c(
+    person("Dylan", "Molenaar", role = c("aut", "cre"), email = "d.molenaar@uva.nl"),
+    person("George", "Kachergis", role = "aut"))
+Depends: R (>= 3.5.0), statmod
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Description: Package to fit diffusion-based IRT models to response and
-        response time data. Models are fit using marginal maximum
-        likelihood. Parameter restrictions (fixed value and equality
-        constraints) are possible. In addition, factor scores (person
-        drift rate and person boundary separation) can be estimated.
-        Model fit assessment tools are also available. The traditional
-        diffusion model can be estimated as well.
+Description: Fits diffusion-based item response theory models to response and
+        response time data by marginal maximum likelihood, as described in
+        Molenaar, Tuerlinckx and van der Maas (2015) <doi:10.18637/jss.v066.i04>.
+        Parameter restrictions (fixed value and equality constraints) are
+        possible. Person drift rates and boundary separations can be estimated
+        as factor scores (maximum a posteriori or expected a posteriori) or
+        drawn as plausible values. Model fit is assessed for responses,
+        for response times and for persons. The traditional diffusion
+        model can be estimated as well.
 License: GPL-2
+URL: https://github.com/kachergis/diffIRT
+BugReports: https://github.com/kachergis/diffIRT/issues
+Encoding: UTF-8
 NeedsCompilation: yes
-Packaged: 2026-03-11 05:19:25 UTC; root
-Repository: https://cran.r-universe.dev
-Date/Publication: 2015-08-13 00:00:00 UTC
-RemoteUrl: https://github.com/cran/diffIRT
-RemoteRef: HEAD
-RemoteSha: 334262ac52fd65cfc62df38fedefbc9cbc5e5132

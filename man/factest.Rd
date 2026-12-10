@@ -7,7 +7,7 @@
   This function estimates the person drift rate and person boundary separation for \code{diffIRT} objects.}
 
 \usage{
-factest(object, start=NULL, se=F, control=list(), type=c("MAP","EAP","PV"), npv=5)
+factest(object, start=NULL, se=FALSE, control=list(), type=c("MAP","EAP","PV"), npv=5)
 }
 \arguments{
   \item{object}{ A \code{diffIRT} object for which factor scores need to be estimated.}
@@ -16,7 +16,7 @@ factest(object, start=NULL, se=F, control=list(), type=c("MAP","EAP","PV"), npv=
         correspond to the starting values for person boundary separation (\code{ap}), the next \code{N} elements correspond 
         to the starting values for person drift rate (\code{vp}.
         \code{NA} are allowed.}
-  \item{se}{ Logical; Denoting whether standard errors of the parameters should be estimated (can be time consuming, therefore, default is \code{F}).
+  \item{se}{ Logical; Denoting whether standard errors of the parameters should be estimated (can be time consuming, therefore, default is \code{FALSE}).
         For \code{type="EAP"} these are the posterior standard deviations. Ignored for \code{type="PV"}.}
   \item{type}{ \code{"MAP"} (default): posterior modes, as in earlier versions. \code{"EAP"}: posterior means.
         \code{"PV"}: plausible values (random draws from each person's posterior). See \bold{Details}.}
@@ -77,7 +77,7 @@ factest(object, start=NULL, se=F, control=list(), type=c("MAP","EAP","PV"), npv=
   of plausible values, with attribute \code{"items"} saying whether item parameters were drawn.
 }
 \references{ 
-Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passagetimes in Wiener diffusion models.
+Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passage times in Wiener diffusion models.
 \emph{Journal of mathematical psychology}, \bold{53}, 222-230.
 
 Tuerlinckx, F., & De Boeck, P. (2005). Two interpretations of the discrimination parameter. \emph{Psychometrika}, \bold{70}, 629-650.
@@ -91,11 +91,11 @@ On the Relation Between Process Models for 	Decision Making and Latent Variable 
 \seealso{  
 \code{\link{diffIRT}} for fitting diffusion IRT models.
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.
-\code{\link{QQdiff}} and \link{RespFit} for model fit assesment.
+\code{\link{QQdiff}} and \link{RespFit} for model fit assessment.
 }
 \examples{
-\dontrun{
- # simulate data accroding to D-diffusion model
+\donttest{
+ # simulate data according to D-diffusion model
 data=simdiff(N=100,nit=10,model="D")                   
 
 # fit an unconstrained model

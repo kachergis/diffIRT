@@ -30,7 +30,7 @@
 \code{\link{diffIRT}} for fitting diffusion IRT models.
 }
 \examples{
-\dontrun{
+\donttest{
 
 # simulate data according to D-diffusion model
 data=simdiff(N=100,nit=10,model="D")

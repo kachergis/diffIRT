@@ -5,7 +5,6 @@ print.RespFit=function(x, ...){
   cat("---------------------------------\n")
   cat("Maydeu-Olivares & Joe Test of Order",object$order,"\n\n")
    cat("Overall Test Statistic\n")
-  cat("Mr =",round(object$Mr,3),"  df=",object$df,"  p = ",round(pchisq(object$Mr,object$df,lower.tail=F),3),"\n")
+  cat("Mr =",round(object$Mr,3),"  df=",object$df,"  p = ",round(pchisq(object$Mr,object$df,lower.tail=FALSE),3),"\n")
+  invisible(x)
 }
-
-

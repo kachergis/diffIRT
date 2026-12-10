@@ -49,7 +49,7 @@ PersonFit(object, nsim=1000, seed=NULL, control=list())
 \code{\link{RTFit}} and \code{\link{RespFit}} for item fit, \code{\link{factest}} for person parameters.
 }
 \examples{
-\dontrun{
+\donttest{
 data=simdiff(N=500,nit=10,model="D")
 res=diffIRT(data$rt,data$x,model="D")
 pf=PersonFit(res,seed=1)

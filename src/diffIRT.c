@@ -33,8 +33,6 @@
 #include <stdlib.h>
 #include <Rmath.h>
 #include <R.h>
-#include <Rdefines.h>
-#include <R_ext/Applic.h>
 
 /* ------------------------------------------------------------------ */
 /* OpenMP thread control (control$threads in diffIRT() and factest()).  */
@@ -1015,6 +1013,7 @@ void mdiffQQ(double *y, int *N, double *ai, double *vi, double *sd2A,
     for (int n1 = 0; n1 < *nq; n1++) for (int n2 = 0; n2 < *nq; n2++) {
       A1trans = sqrt(exp(*sd2A)) * A[n1];
       A2trans = sqrt(exp(*sd2V)) * A[n2];
+      ou = 0.0;                    /* a missing y contributes 0 (was: the previous value) */
       if (y[i] != -999) {
         xter = exp(*ter);
         ddiffQQ(&y[i], &A1trans, ai, &A2trans, vi, &xter, model, epsAlt, &ou);

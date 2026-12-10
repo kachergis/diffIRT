@@ -5,7 +5,7 @@
 
 \description{
   Using this function, a likelihood ratio test is conducted on two nested \code{diffIRT} model. Results are 
-  printed to the screen togheter with the AIC, BIC, sample size adjusted BIC, and DIC comparative fit indices for both models.
+  printed to the screen together with the AIC, BIC, sample size adjusted BIC, and DIC comparative fit indices for both models.
 }
 
 \usage{
@@ -25,7 +25,7 @@
 \code{\link{diffIRT} for fitting diffusion IRT models.}
 }
 \examples{
-\dontrun{
+\donttest{
 
 # simulate data according to a D-diffusion model 
 # with equal a[i] parameters 

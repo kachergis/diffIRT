@@ -16,14 +16,14 @@ QQdiff=function(object,items,plot=2, breaks=15,quant=NULL,maxRT=NULL){
    
   if(ncol(x)!=nit | nrow(x)!=N) stop("The data and the diffIRT object do not match.\n")
   if(object$conv!=0) stop("The solution in 'object' has not converged.\n")
-  if(object$nr_fail!=0) cat("Warning: The solution provided in 'object' might be instable.\n")
+  if(object$nr_fail!=0) warning("The solution provided in 'object' might be unstable.")
   if(plot!=1 & plot!=2) stop("Argument 'plot' should be either 1 or 2.\n")
-  if(sum((items>object$nit)*1)!=0) stop("Non existent item number(s) provided.\n")
+  if(any(items<1 | items>object$nit | items!=round(items))) stop("Non existent item number(s) provided.\n")
   if(!is.null(quant)) if(quant>N) stop("Number of quantiles exceeds the number of subjects.\n")
   if(!is.null(maxRT)) if(length(maxRT)!=length(items)) 
     stop("If you provide 'maxRT', it should be of the same size as specified in the 'items' argument") 
-  if(plot==2) par(mfrow=c(ceiling(length(items)),2))
-  if(plot==1) par(mfrow=c(ceiling(length(items)/2),2))
+  oldpar=if(plot==2) par(mfrow=c(ceiling(length(items)),2)) else par(mfrow=c(ceiling(length(items)/2),2))
+  on.exit(par(oldpar))
   
   # default: 100 quantiles (or N if fewer persons); versions <= 1.5 used N
   if(is.null(quant)) qq=min(N,100) else qq=quant
@@ -33,15 +33,15 @@ QQdiff=function(object,items,plot=2, breaks=15,quant=NULL,maxRT=NULL){
   outE=matrix(,qq,length(items))
   for(i in 1:length(items)){
     if(plot==2){
-      x=seq(exp(ter[items[i]]),max(rt[,items[i]],na.rm=T),length=1000)   # (started at log Ter before)
+      x=seq(exp(ter[items[i]]),max(rt[,items[i]],na.rm=TRUE),length=1000)   # (started at log Ter before)
       pred=mdiffIRT(x,ai[items[i]],vi[items[i]],ter[items[i]],sd2A,sd2V,A,W,model,eps)
-      hist(rt[,items[i]],freq=F,main=paste("item",items[i]),xlab="observed and predicted distribution",ylim=c(0,max(pred)),breaks)
+      hist(rt[,items[i]],freq=FALSE,main=paste("item",items[i]),xlab="observed and predicted distribution",ylim=c(0,max(pred)),breaks)
       lines(x,pred,lty=2)
     }
     outO[,i]=quantile(rt[,items[i]],probs=prob,na.rm=TRUE)
     if(!is.null(maxRT)) mRT=maxRT[i]
-    else mRT=2*max(rt[,items[i]],na.rm=T)
-    if(is.na(mRT)) mRT=4*max(rt[,items[i]],na.rm=T)
+    else mRT=2*max(rt[,items[i]],na.rm=TRUE)
+    if(is.na(mRT)) mRT=4*max(rt[,items[i]],na.rm=TRUE)
     outE[,i]=qdiffIRT(prob,ai[items[i]],vi[items[i]],ter[items[i]],sd2A,sd2V,maxRT=mRT,A,W,model,eps)
     plot(outE[,i],outO[,i],xlab="theoretical quantity",ylab="observed quantitiy",main=paste("QQ plot item",items[i]))
     abline(0,1)

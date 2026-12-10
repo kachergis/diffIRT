@@ -2,7 +2,7 @@
 \alias{simdiff}
 
 \title{
-  Simulate data according to the D-diffusion or Q-diffusion IRT model.}
+  Simulate data according to the D-diffusion or Q-diffusion IRT model}
 \description{
   This function simulates responses and response time data according to the D-diffusion or Q-diffusion IRT model. 
   }
@@ -60,11 +60,15 @@ for simulating the diffusion process. \emph{Behavior Research Methods, Instrumen
 \code{\link{diffIRT}} for fitting diffusion IRT models.
 }
 \examples{
-\dontrun{
-# simulate data accroding to D-diffusion model
-data=simdiff(N=100,nit=10,model="D")                   
+# simulate data according to the D-diffusion model
+set.seed(1)
+data=simdiff(N=100,nit=10,model="D")
+dim(data$rt)
+colMeans(data$x)
 
-}  
+# Q-diffusion model with correlated person parameters and 10\% missing responses
+data=simdiff(N=100,nit=10,model="Q",omega=c(.3,.3),rho=.5,miss=.1)
+mean(is.na(data$x))
 }
 \keyword{models}
 \keyword{multivariate}

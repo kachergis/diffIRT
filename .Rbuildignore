@@ -7,3 +7,6 @@
 ^LICENSE$
 ^\.DS_Store$
 ^.*\.Rproj$
+^cran-comments\.md$
+^\.gitattributes$
+^\.gitignore$

@@ -18,7 +18,7 @@
 \value{
   Returns a list with two entries:
   \item{item}{ the estimated item parameters, item boundary (\code{ai}), item drift (\code{vi}), 
-    and item non-desicion time (\code{ter}).}
+    and item non-decision time (\code{ter}).}
   \item{pop}{ the estimated population parameters, omega_ap and omega_vp.}
 }
 
@@ -28,8 +28,8 @@
 \code{\link{diffIRT} for fitting diffusion IRT models.}
 }
 \examples{  
-\dontrun{
-# simulate data accroding to D-diffusion IRT model
+\donttest{
+# simulate data according to D-diffusion IRT model
 data=simdiff(N=100,nit=10,model="D")          
 
 # fit the D-diffusion IRT model

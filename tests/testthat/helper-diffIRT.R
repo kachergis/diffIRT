@@ -49,4 +49,4 @@ grad_rel_error <- function(L, g, p, hs = c(1e-3, 1e-4, 1e-5)) {
   apply(matrix(errs, length(p)), 1, min)
 }
 
-quiet_fit <- function(...) { out <- utils::capture.output(f <- diffIRT(...)); f }
+quiet_fit <- function(...) { out <- utils::capture.output(f <- suppressMessages(diffIRT(...))); f }

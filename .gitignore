@@ -1,0 +1,10 @@
+.DS_Store
+Rplots.pdf
+src/*.o
+src/*.so
+src/*.dll
+src_orig/*.o
+src_orig/*.so
+.Rproj.user
+*.Rcheck/
+diffIRT_*.tar.gz

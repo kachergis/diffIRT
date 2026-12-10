@@ -23,8 +23,8 @@ an example how to analyse these data using the \bold{diffIRT} package (taken fro
 Molenaar, Tuerlinckx, & van der Maas, 2015).}
 
 \references{
-	Molenaar, D., Tuerlinkcx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
-	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. URL \url{http://www.jstatsoft.org/v66/i04/}.
+	Molenaar, D., Tuerlinckx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
+	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. \doi{10.18637/jss.v066.i04}.
 
 
         Ratcliff, R., & Rouder, J. N. (1998). Modeling response times for two-choice 
@@ -35,7 +35,7 @@ data(brightness)
 x=brightness[,1:12]
 rt=brightness[,13:24]
 
-\dontrun{
+\donttest{
 res = diffIRT(rt,x,model="D",constrain=c(rep(1,6),
 rep(2,6),3:8,3:8,rep(9,12),0,10), start=c(rep(NA,36),0,NA))
 }

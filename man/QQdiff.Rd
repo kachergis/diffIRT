@@ -38,7 +38,7 @@ QQdiff(object, items, plot=2, breaks=15, quant=NULL, maxRT=NULL)
   \item{qobs}{ a vector with observed quantiles.}
 }
 \references{ 
-Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passagetimes in Wiener diffusion models.
+Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passage times in Wiener diffusion models.
 \emph{Journal of mathematical psychology}, \bold{53}, 222-230.
 
 Tuerlinckx, F., & De Boeck, P. (2005). Two interpretations of the discrimination parameter. \emph{Psychometrika}, \bold{70}, 629-650.
@@ -55,7 +55,7 @@ On the Relation Between Process Models for 	Decision Making and Latent Variable 
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.
 }
 \examples{
-\dontrun{
+\donttest{
 # open rotation data
 data(rotation)
 x=rotation[,1:10]

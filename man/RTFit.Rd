@@ -66,7 +66,7 @@ Moore, D.S., & Spruill, M.C. (1975). Unified large-sample theory of general chi-
 \code{\link{PersonFit}} for person fit.
 }
 \examples{
-\dontrun{
+\donttest{
 data=simdiff(N=500,nit=10,model="D")
 res=diffIRT(data$rt,data$x,model="D",se=TRUE)
 RTFit(res)

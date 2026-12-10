@@ -2,7 +2,7 @@
 \alias{RespFit}
 
 \title{
-  Assessing diffIRT model fit for the responses using limited information goodness-of-fit testing.}
+  Assessing diffIRT model fit for the responses using limited information goodness-of-fit testing}
 \description{
   This function uses the procedure by Maydeu-Olivares & Joe (2005) to asses the goodness-of-fit of the responses 
   from a \code{diffIRT} object.}
@@ -55,8 +55,8 @@ observed moments downward.}
 Maydeu-Olivares, A., & Joe, H. (2005). Limited and full information estimation and testing in 2n contingency tables: 
 A unified framework. \emph{Journal of the American Statistical Association}, \bold{100}, 1009-1020.
 
-	Molenaar, D., Tuerlinkcx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
-	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. URL \url{http://www.jstatsoft.org/v66/i04/}.
+	Molenaar, D., Tuerlinckx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
+	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. \doi{10.18637/jss.v066.i04}.
 }
 
 \author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
@@ -68,7 +68,7 @@ A unified framework. \emph{Journal of the American Statistical Association}, \bo
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.
 }
 \examples{
-\dontrun{
+\donttest{
  # open extraversion data
 data(extraversion)
 x=extraversion[,1:10]
