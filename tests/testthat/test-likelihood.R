@@ -5,7 +5,7 @@ test_that("LLdiff reproduces the original diffIRT C code (per subject)", {
     r <- .C("LLdiff", as.double(f$rt), as.double(f$x), as.integer(N), as.integer(J), as.double(f$ai), as.double(f$vi),
             as.double(f$sd2A), as.double(f$sd2V), as.double(f$ter), as.integer(f$model), as.double(f$A), as.double(f$W),
             as.integer(f$nq), as.double(f$eps), as.double(-1), double(N), PACKAGE = "diffIRT")
-    expect_equal(r[[16]], f$LL, tolerance = 1e-10, info = nm)
+    expect_equal(exp(r[[16]]), f$LL, tolerance = 1e-10, info = nm)   # per-subject output is now log L
     expect_equal(r[[15]], f$ou, tolerance = 1e-10, info = nm)
   }
 })

@@ -22,7 +22,7 @@
  #
  ########################################################################################
  
-diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list()){
+diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=FALSE, control=list()){
   x=as.matrix(x)
   rt=as.matrix(rt)
   if(sum((dim(rt)==dim(x))*1)!=2)
@@ -34,6 +34,9 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list
   allmiss=which(rowSums(!is.na(rt) & !is.na(x))==0)
   if(length(allmiss)>0)
     stop("Subject(s) ",paste(allmiss,collapse=", ")," have no observed responses on any item; remove them before fitting.\n")
+  noitem=which(colSums(!is.na(rt) & !is.na(x))==0)
+  if(length(noitem)>0)
+    stop("Item(s) ",paste(noitem,collapse=", ")," have no observed responses; remove them before fitting.\n")
   N=nrow(rt)
   nit=ncol(rt)
   if(toupper(model)!="D" & toupper(model)!="Q" )
@@ -86,24 +89,28 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list
   if(!is.na(start[3*nit+2])) if(exp(start[3*nit+2])==0) start[3*nit+2]=-746
   
   npars=length(unique(constrain[constrain!=0]))
-  s0=s0[constrain!=0]
-  pars=s0[!duplicated(constrain[constrain!=0])]
+  # free parameter q is the one labelled q in 'constrain' (labels need not appear in order);
+  # take its starting value from the first parameter that carries that label
+  s0=s0[match(1:npars,constrain)]
+  pars=s0
   
-  con=list(nq=c(7),method="BFGS",eps=1e-6,delta=1e-7,grad="analytic",restart=5,adaptive=TRUE,adapttol=.01,maxadapt=10,diagnostic=F,trace=0,fnscale=1,parscale=rep(1,npars),maxit=1999,reltol=sqrt(.Machine$double.eps),threads=NULL)
+  con=list(nq=c(7),method="BFGS",eps=1e-6,delta=1e-7,grad="analytic",restart=5,adaptive=TRUE,adapttol=.01,maxadapt=10,diagnostic=FALSE,trace=0,fnscale=1,parscale=rep(1,npars),maxit=1999,reltol=sqrt(.Machine$double.eps),threads=NULL)
   con[names(control)]=control
   if(!is.null(con$threads)){ oldThreads=setThreads(con$threads); on.exit(setThreads(oldThreads),add=TRUE) }
   if(length(con$nq)==0)
     stop("Invalid number of quadrature points provided")
+  # eps <= 0 makes the number of series terms infinite (the C code would loop without end)
+  if(!is.numeric(con$eps) || length(con$eps)!=1 || !is.finite(con$eps) || con$eps<=0 || con$eps>=1)
+    stop("control$eps should be a single number between 0 and 1 (default 1e-6).")
   
   rt[is.na(rt)]=-999
   rt[is.na(x)]=-999
   x[is.na(x)]=-999
-  cat("Fitting", if(model==1) "the D-diffusion IRT model." else "the Q-diffusion IRT model.", "Please wait . . .","\n")
+  message("Fitting ", if(model==1) "the D-diffusion IRT model." else "the Q-diffusion IRT model.", " Please wait . . .")
   
   hist=matrix(,length(con$nq)+1,npars+4)
   hist[1,1:(npars)]=pars
-  sel=(1:(3*nit+2))[!duplicated(constrain)]
-  if((0 %in% constrain)) sel=sel[sel!=which(constrain==0)[1]]
+  sel=match(1:npars,constrain)
   if(model==1){ nms=c(paste(paste("a*[",1:nit,sep=""),"]",sep=""),
     paste(paste("v[",1:nit,sep=""),"]",sep=""),
     paste(paste("ter*[",1:nit,sep=""),"]",sep=""),"omega2A*","omega2V*")
@@ -123,8 +130,8 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list
     gauss.quad(nq,kind="hermite")->Quad
     Quad$weights/sqrt(pi)->W
     Quad$nodes*sqrt(2)->A
-    hess=F
-    if(i==length(con$nq) & se==T) hess=T
+    hess=FALSE
+    if(i==length(con$nq) & isTRUE(se)) hess=TRUE
     fit1=function(p) optim(p,fn=likelihood,gr=deriv,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,grad=con$grad,aq=aq,method=con$method,
         control=list(trace=con$trace,fnscale=con$fnscale,parscale=con$parscale,maxit=con$maxit,reltol=con$reltol))
     # BFGS can drift along a valley until a parameter is far out on the log scale (e.g. a
@@ -140,8 +147,8 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list
         res2=f(p2)
         res2$counts=res2$counts+res$counts
         if(res2$convergence!=0 | res2$value>=res$value-1e-6){ aq<<-aq0; break }
-        cat("Restarted the optimizer after parameter(s)",paste(nms[far],collapse=", "),"drifted far from their starting values; -2LL improved by",
-            round(res$value-res2$value,3),"\n")
+        message("Restarted the optimizer after parameter(s) ",paste(nms[far],collapse=", ")," drifted far from their starting values; -2LL improved by ",
+            round(res$value-res2$value,3))
         res=res2
       }
       res
@@ -186,15 +193,17 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list
     hist[i+1,npars+4]=res$counts[2]
   }
 
-  subjLL=calcSubjLL(pars,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,aq=aq)
+  subjlogLik=calcSubjLL(pars,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,aq=aq)
   if(con$diagnostic){ 
     derivs=deriv(pars,rt=rt,x=x,N=N,nit=nit,model=model,A=A,W=W,nq=nq,eps=con$eps,delta=con$delta,start=start,constrain=constrain,grad=con$grad,aq=aq)
     cat("\nvector of first-order derivatives at parameter estimates:\n")
     print(derivs)
   } else derivs=NULL
-  nr_fail=sum((subjLL==1e-300)*1)
-  if(nr_fail!=0) cat("Warning: for",nr_fail,"subjects, the likelihood is numerically intractable. \nThis may have resulted in an instable solution. 
-    Likelihood ratio tests cannot be trusted anymore. \nYou might consider using different starting values or you might check your data.\n")
+  # zero likelihood at every node; reported as 1e-300 in subjLL, as in earlier versions
+  nr_fail=sum(!is.finite(subjlogLik))
+  subjLL=ifelse(is.finite(subjlogLik),exp(subjlogLik),1e-300)
+  if(nr_fail!=0) warning("For ",nr_fail," subjects, the likelihood is numerically intractable. This may have resulted in an unstable solution, ",
+    "and likelihood ratio tests cannot be trusted. Consider different starting values, or check the data.",call.=FALSE)
   par=rep(999,3*nit+2)
   par[constrain!=0]=pars[constrain]
   par[constrain==0]=start[constrain==0]
@@ -227,8 +236,8 @@ diffIRT=function(rt, x, model="D", constrain=NULL,start=NULL, se=F, control=list
   DIC=res$value+npars*log((N+2)/(2*pi))
   rt[rt==-999]=NA
   x[x==-999]=NA
-  diffRES=list(model=model,N=N,nit=nit,rt=rt,score=x,start.val=s0[!duplicated(constrain[constrain!=0])],par=par,par.log=par.log,se=se,
-  std.err=std.err,hessian=hessian,totLL=res$value, npars=npars,AIC=AIC,BIC=BIC,sBIC=sBIC,DIC=DIC,subjLL=subjLL,hist=hist,
+  diffRES=list(model=model,N=N,nit=nit,rt=rt,score=x,start.val=s0,par=par,par.log=par.log,se=se,
+  std.err=std.err,hessian=hessian,totLL=res$value, npars=npars,AIC=AIC,BIC=BIC,sBIC=sBIC,DIC=DIC,subjLL=subjLL,subjlogLik=subjlogLik,hist=hist,
   nq=nq,aq=aq,conv=res$convergence,nr_fail=nr_fail,gradient=derivs,constrain=constrain,control=con,W=W, A=A)
   class(diffRES)<-"diffIRT"
   return(diffRES)

@@ -12,13 +12,13 @@
 
 \usage{
 diffIRT(rt, x, model="D", constrain=NULL,
-        start=NULL, se=F, control=list())
+        start=NULL, se=FALSE, control=list())
 }
 \arguments{
   \item{rt}{ A matrix of size \code{N} by \code{nit} containing the response times, where \code{N} is the number of subjects and 
     \code{nit} is the number of items. NA's are allowed. If a given element in rt is NA, the corresponding element in x is also treated as missing 
     and vice versa.}
-  \item{x}{ A matrix of \code{N} by \code{nit} containing the responses. A's are allowed. If a given element in \code{rt} is NA, the corresponding 
+  \item{x}{ A matrix of \code{N} by \code{nit} containing the responses. NA's are allowed. If a given element in \code{rt} is NA, the corresponding 
     element in \code{x} is also treated as missing and vice versa.}
   \item{model}{ String; Either "D" to fit the D-diffusion IRT model or "Q" to fit the Q-diffusion IRT model.}
   \item{constrain}{ If \code{NULL}, the unconstrained model is fitted. Otherwise, one could use a manual setup or a preprogrammed setup. In the manual setup 
@@ -29,15 +29,15 @@ diffIRT(rt, x, model="D", constrain=NULL,
     (\code{ai}), the next \code{nit} elements correspond to the item drift parameters (\code{vi[i]}), the next \code{nit} elements 
     correspond to the item non-decision time parameters (\code{ter[i]}), and the final 2 elements contain the population scale parameters of the
     person boundary distribution (\code{omega[gamma]}) and the person drift distribution (\code{omega[theta]}). Note that \code{omega[gamma]} and \code{omega[theta]} 
-    can be fixed to 0 to fit a model without random drift rates and random person boundaries respectively, see \bold{Examples}. In the preprogrammed setups argument \code{start} 
+    can be fixed to 0 to fit a model without random drift rates and random person boundaries respectively, see \bold{Examples}. In the preprogrammed setups argument \code{constrain} 
     should be either equal to \code{"ai.equal", "vi.equal", "ter.equal",} or \code{"scale.equal"} to equate respectively \code{a[i], v[i], or Ter[i]} 
-    across items or to equate \code{omega[gamma]} and \code{omega[kappa]}. See \bold{Details} for more explanation on the parameters in the different models and see \bold{Examples} for examples on constraining parameters. }
+    across items or to equate \code{omega[gamma]} and \code{omega[theta]}. See \bold{Details} for more explanation on the parameters in the different models and see \bold{Examples} for examples on constraining parameters. }
   \item{start}{ If \code{NULL} the starting values are automatically chosen, see \bold{Details}. Otherwise, a vector of length \code{3 x nit + 2} should be 
     provided. Each element of this vector corresponds to a parameter from the model, similarly as in the \code{constrain} argument. For each 
     parameter a starting value can be provided. If \code{NA}, the starting value for that parameter is chosen automatically. If a parameter 
     is submitted to a fixed value constraint in the \code{constrain} argument, the value of that parameter should be provided (i.e., an \code{NA} 
     is not allowed). See \bold{Examples}.}
-  \item{se}{ Logical; Denoting whether standard errors of the parameters should be estimated (this will increase computation time, default is \code{F}).}
+  \item{se}{ Logical; Denoting whether standard errors of the parameters should be estimated (this will increase computation time, default is \code{FALSE}).}
   \item{control}{ a list of control values for the optimizations} 
   \describe{
         \item{nq}{ Vector of any length containing the number of quadrature points that should be used in successive optimizations. Optimisation will start 
@@ -96,10 +96,10 @@ diffIRT(rt, x, model="D", constrain=NULL,
     set using the \code{eps} setting within the \code{control} argument. Because the number of terms changes with
     the response time and parameters, the truncated sum makes the likelihood jump slightly; with \code{eps=0.01}
     (the default in diffIRT 1.5 and earlier) these jumps occasionally stopped the optimizer short of the maximum. With the default
-    1e-6, -2LL is about 2 higher than with 0.01 (it is more accurate), while estimates change by less than 0.01. To facilitated numerical estimation, the natural logarithm 
+    1e-6, -2LL is about 2 higher than with 0.01 (it is more accurate), while estimates change by less than 0.01. To facilitate numerical estimation, the natural logarithm 
     of the parameters that are strictly positive are estimated (i.e., \code{log(a[i])}, \code{log(Ter[i])}, 
-    \code{log(omega[gamma])}, \code{log(omega[theta])}, and \code{log(v[i])} in the Q-diffusion model). However, in the output 
-    the parameters are transformed back to their original scale. In addition, if \code{se=T}, 
+    \code{log(omega[gamma]^2)}, \code{log(omega[theta]^2)}, and \code{log(v[i])} in the Q-diffusion model). However, in the output 
+    the parameters are transformed back to their original scale. In addition, if \code{se=TRUE}, 
     standard errors for the original parameters are calculated from the standard errors 
     of the transformed parameters using the delta method.
     
@@ -110,9 +110,9 @@ diffIRT(rt, x, model="D", constrain=NULL,
     D-diffusion model, \code{theta[p]} is distributed log-normally with scale parameter \code{omega[gamma]}, and \code{theta[p]} 
     is distributed normally with scale parameter \code{omega[theta]} which equals the standard deviation.
     
-    By default, starting values are calculated using the EZ-diffusion model (Wagemakers, van der Maas, & Grasman, 2007).
+    By default, starting values are calculated using the EZ-diffusion model (Wagenmakers, van der Maas, & Grasman, 2007).
     
-    For more details see Molenaar, Tuerlinkcx, & van der Maas (2013).
+    For more details see Molenaar, Tuerlinckx, & van der Maas (2013).
      
 }
 \value{
@@ -120,7 +120,7 @@ diffIRT(rt, x, model="D", constrain=NULL,
    \item{ start.val}{ starting values}
    \item{ par}{ parameter estimates}
    \item{ par.log}{ log-transformed parameters (note that for the D-diffusion model v[i] is not transformed, see \bold{Details}.}
-   \item{ std.err}{ if argument \code{se} equals \code{T}, it contains the standard errors 
+   \item{ std.err}{ if argument \code{se} equals \code{TRUE}, it contains the standard errors 
       of the parameters}
    \item{ totLL }{ value of -2 times the log-marginal likelihood at convergence}
    \item{ npars}{ number of parameters in the model}
@@ -128,21 +128,32 @@ diffIRT(rt, x, model="D", constrain=NULL,
    \item{ BIC}{ BIC }
    \item{ sBIC}{ sample size adjusted BIC }
    \item{ DIC}{ DIC }
-   \item{ subjLL}{ a vector of size \code{N} containing the individual contribution of each subject to the marginal likelihood of the model.}
+   \item{ subjLL}{ a vector of size \code{N} containing the individual contribution of each subject to the marginal likelihood of the model
+        (1e-300 for subjects whose likelihood is numerically 0; very small likelihoods underflow to 0, so use \code{subjlogLik}).}
+   \item{ subjlogLik}{ a vector of size \code{N} with each subject's marginal log-likelihood (\code{-Inf} where the likelihood is numerically 0).}
    \item{ hist}{ a matrix containing the history of the optimisation procedure. First row contains the starting values. Next rows
         contain the successive optimizations using the different number of quadrature points as specified in \code{control}. Final
         4 columns contain \code{LL} (-2 times the log-marginal likelihood at convergence), \code{converg} (the convergence status returned by optim,
         \code{func} (the number of likelihood evaluations by \code{optim}), and \code{gradient} (the number of gradient evaluations by \code{optim}).}
    \item{ conv}{ integer convergence status returned by \link{optim}}
+   \item{ hessian}{ if \code{se=TRUE}, the Hessian of -2 times the log-likelihood with respect to the free parameters on
+        the internal (log) scale; see \code{\link{vcov.diffIRT}}.}
+   \item{ aq}{ with adaptive quadrature, each subject's grid: a list with the posterior means and standard deviations
+        (\code{muA}, \code{sA}) of log boundary separation and (\code{muV}, \code{sV}) of the drift latent variable.
+        Used by \code{\link{factest}}, \code{\link{RTFit}} and \code{\link{PersonFit}}; \code{NULL} without adaptive quadrature.}
+   \item{ constrain, control}{ the constraints and control settings used.}
+   \item{ model, N, nit}{ the model (1 = D, 2 = Q), the number of subjects and the number of items.}
+   \item{ rt, score}{ the data.}
+   \item{ gradient}{ if \code{control$diagnostic=TRUE}, the gradient of -2 times the log-likelihood at the estimates.}
    \item{ nr_fail}{ the number of subjects for which the likelihood function was intractable (i.e., for these subjects, the log-likelihood approaches 
     minus infinity). This could be due to the starting values, or due to extremely fast response times.}
 }
 \references{ 
 
-	Molenaar, D., Tuerlinkcx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
-	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. URL \url{http://www.jstatsoft.org/v66/i04/}.
+	Molenaar, D., Tuerlinckx, F., & van der Maas, H.L.J. (2015). Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT. 
+	\emph{Journal of Statistical Software}, \bold{66(4)}, 1-34. \doi{10.18637/jss.v066.i04}.
 
-Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passagetimes in Wiener diffusion models.
+Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passage times in Wiener diffusion models.
 \emph{Journal of Mathematical Psychology}, \bold{53}, 222-230.
 
 Tuerlinckx, F., & De Boeck, P. (2005). Two interpretations of the discrimination parameter. \emph{Psychometrika}, \bold{70}, 629-650.
@@ -155,7 +166,7 @@ Wagenmakers, E. J., Van Der Maas, H. L., & Grasman, R. P. (2007). An EZ-diffusio
 \emph{Psychonomic Bulletin & Review}, \bold{14}, 3-22.
 
 }
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Version 1.6.0 (faster likelihood, analytic gradient, adaptive quadrature, restarts, corrected standard errors): George Kachergis.}
 
 \seealso{  
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.
@@ -166,7 +177,7 @@ Wagenmakers, E. J., Van Der Maas, H. L., & Grasman, R. P. (2007). An EZ-diffusio
 \code{\link{coef.diffIRT}} to extract parameter estimates.
 }
 \examples{
-\dontrun{
+\donttest{
  # open extraversion data
 data(extraversion)
 x=extraversion[,1:10]

@@ -7,7 +7,7 @@ RespFit=function(object,order=2){
   # probabilities of at most 2*order items, computed directly by quadrature. (Earlier
   # versions enumerated all 2^nit response patterns, which was infeasible beyond ~14 items.)
   if(object$conv!=0) stop("The solution in 'object' has not converged.")
-  if(object$nr_fail!=0) cat("Warning: The solution provided in 'object' might be instable.\n")
+  if(object$nr_fail!=0) warning("The solution provided in 'object' might be unstable.")
   if(order==1) stop("The Mr test is not possible with only first-order moments, please use at least order=2")
 
   nit=object$nit
@@ -97,7 +97,7 @@ RespFit=function(object,order=2){
   Cr=matrix(NA,nm,nm)
   ki=try(solve(k),silent=TRUE)
   if(inherits(ki,"try-error")){
-    cat("error: the covariance matrix of the moments is singular\n")
+    warning("The covariance matrix of the moments is singular; Mr cannot be computed.")
   } else {
     Cr=ki-ki%*%U%*%solve(t(U)%*%ki%*%U)%*%t(U)%*%ki
     res=o-pi.vec

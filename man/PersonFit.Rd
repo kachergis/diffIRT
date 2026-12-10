@@ -14,8 +14,11 @@ PersonFit(object, nsim=1000, seed=NULL, control=list())
   \item{object}{ A \code{diffIRT} object.}
   \item{nsim}{ Number of persons simulated from the fitted model for the reference distribution.}
   \item{seed}{ Optional seed for the simulation.}
-  \item{control}{ A list of control values: \code{nq} (Gauss-Hermite nodes per latent variable for the
-    log-likelihood, default 11) and \code{threads} (see \code{\link{diffIRT}}).}
+  \item{control}{ A list of control values: \code{adaptive} (default \code{TRUE}: compute each person's
+    log-likelihood with an adaptive Gauss-Hermite grid centred and scaled on their posterior; \code{FALSE}: a fixed
+    grid over the prior, as in earlier versions), \code{passes} (number of re-centrings of the adaptive grids,
+    starting from the prior, default 5), \code{nq} (Gauss-Hermite nodes per latent variable; default the number
+    used in the fit with adaptive grids, 11 without) and \code{threads} (see \code{\link{diffIRT}}).}
   \item{x}{ A \code{PersonFit} object.}
   \item{alpha}{ Significance level used in the printed summary.}
   \item{...}{ Not used.}
@@ -28,7 +31,10 @@ PersonFit(object, nsim=1000, seed=NULL, control=list())
   computed over those items. The p-value is the proportion of simulated persons with a log-likelihood at most
   \eqn{l_i}; \code{lz} standardizes \eqn{l_i} by the mean and standard deviation of the reference distribution.
   Because the observed and simulated statistics are the same function of the data, the p-values are calibrated
-  (apart from the estimation of the item parameters, which matters little for large samples).
+  (apart from the estimation of the item parameters, which matters little for large samples) whatever the
+  accuracy of the quadrature. Adaptive grids make the statistic itself accurate: with 20 items, the log-likelihoods
+  are within about 0.002 of a 61-point grid, against up to 0.5 for the fixed 11-point grid of earlier versions.
+  This costs about three times as long.
 
   The statistic detects persons whose responses and response times are inconsistent across items, e.g.
   inattentive responding on part of the test (slow responses at chance accuracy) or random responding. Fast
@@ -43,13 +49,15 @@ PersonFit(object, nsim=1000, seed=NULL, control=list())
   An object of class \code{PersonFit}, a list with
   \item{persons}{ A data frame with, per person, the log-likelihood \code{ll}, the standardized \code{lz}, the
     p-value \code{p} and the number of answered items \code{items}.}
-  \item{nsim, nq}{ As used.}
+  \item{nsim, nq, adaptive}{ As used.}
 }
+\author{George Kachergis}
+
 \seealso{
 \code{\link{RTFit}} and \code{\link{RespFit}} for item fit, \code{\link{factest}} for person parameters.
 }
 \examples{
-\dontrun{
+\donttest{
 data=simdiff(N=500,nit=10,model="D")
 res=diffIRT(data$rt,data$x,model="D")
 pf=PersonFit(res,seed=1)

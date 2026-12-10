@@ -6,7 +6,7 @@ anova.diffIRT = function (object, object2, ...) {
               dataset as compared to the model in the second object.\n")
     LL1 = object$totLL
     LL2 = object2$totLL
-    df <- object2$npar - object$npar
+    df <- object2$npars - object$npars
 
     if (df < 0)
         stop("The model in the first object should be nested in the model from the second object.\n")
@@ -23,4 +23,5 @@ anova.diffIRT = function (object, object2, ...) {
     cat("\n Likelihood Ratio Table\n")
     print(dat)
     cat("\n")
+    invisible(dat)
 }

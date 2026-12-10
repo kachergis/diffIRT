@@ -1,0 +1,279 @@
+---
+title: "Getting started with diffIRT"
+author: "George Kachergis and Dylan Molenaar"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with diffIRT}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, fig.width = 6, fig.height = 4)
+```
+
+diffIRT fits diffusion item response theory (IRT) models to responses and response times
+(Molenaar, Tuerlinckx & van der Maas, 2015). Each response is a diffusion process that
+runs until it reaches one of two boundaries. The person and the item together set the
+distance between the boundaries and the drift rate:
+
+* **boundary separation** $\gamma_p / a_i$: a person's caution $\gamma_p$ divided by the
+  item's $a_i$;
+* **drift rate**, the speed of information processing. In the *D-diffusion model* it is
+  $\theta_p - v_i$, suited to personality items, where $v_i$ is the item's position on
+  the trait. In the *Q-diffusion model* it is $\theta_p / v_i$, suited to ability items,
+  where $v_i$ is the item's difficulty;
+* **non-decision time** $T_{er,i}$: encoding and responding, per item.
+
+The probability of a correct (or "yes") response is then
+$\text{logit}^{-1}\big((\gamma_p/a_i) \times \text{drift}\big)$. The response time is
+$T_{er,i}$ plus the time the process takes to reach a boundary. The person parameters
+are random effects: $\log \gamma_p \sim N(0, \omega_\gamma^2)$, and
+$\theta_p \sim N(0, \omega_\theta^2)$ (D model) or
+$\log \theta_p \sim N(0, \omega_\theta^2)$ (Q model). The models are fitted by marginal
+maximum likelihood.
+
+This vignette walks through an analysis: fitting, constraints, model comparison, person
+scores, model fit and prediction. It ends with what changed for users of version 1.5.
+
+```{r}
+library(diffIRT)
+```
+
+## Data
+
+`diffIRT()` takes two matrices of the same size, persons in rows and items in columns:
+`x`, the responses coded 0/1, and `rt`, the response times. Missing responses are `NA`
+in either matrix. The `extraversion` data are 143 persons answering 10 personality items
+("yes" = 1), with response times in seconds:
+
+```{r}
+data(extraversion)
+x  <- extraversion[, 1:10]
+rt <- extraversion[, 11:20]
+round(colMeans(x, na.rm = TRUE), 2)
+round(apply(rt, 2, median, na.rm = TRUE), 2)
+```
+
+## Fitting a model
+
+Personality items call for the D model:
+
+```{r}
+fit <- diffIRT(rt, x, model = "D")
+fit
+```
+
+`a[i]` is the item boundary (a larger value means faster, less careful responses), `v[i]`
+the item's position on the trait, and `Ter[i]` the non-decision time in seconds. The two
+`omega` values are the standard deviations of the person parameters. `summary()` adds
+the population variances and the fit indices:
+
+```{r}
+summary(fit)
+```
+
+Standard errors need `se = TRUE`. That computes the Hessian at the estimates, which takes
+about as long as the fit:
+
+```{r}
+fit <- diffIRT(rt, x, model = "D", se = TRUE)
+round(head(fit$std.err, 10), 3)        # SEs of a[1], ..., a[10]
+```
+
+`vcov(fit)` gives the covariance matrix of the free parameters on the internal (log)
+scale. `coef(fit)` gives the estimates as a list, and `logLik(fit)`, `AIC(fit)` and
+`BIC(fit)` work as usual.
+
+## Constraints and model comparison
+
+`constrain` is a vector with one element per parameter, in the order
+`a[1..nit], v[1..nit], Ter[1..nit], omega[gamma], omega[theta]`. Parameters with the same
+number are estimated as equal, and a 0 fixes a parameter to its value in `start`. Four
+common constraints have shortcuts: `"ai.equal"`, `"vi.equal"`, `"ter.equal"` and
+`"scale.equal"`.
+
+Does one boundary parameter fit all items?
+
+```{r}
+fit.a <- diffIRT(rt, x, model = "D", constrain = "ai.equal")
+anova(fit.a, fit)
+```
+
+The likelihood ratio test rejects equal boundaries, and AIC and BIC agree. As an example of a
+fixed parameter, the model without person differences in caution fixes
+$\omega_\gamma = 0$:
+
+```{r}
+nit <- 10
+fit.0 <- diffIRT(rt, x, model = "D",
+                 constrain = c(1:(3 * nit), 0, 3 * nit + 1),
+                 start = c(rep(NA, 3 * nit), 0, NA))
+anova(fit.0, fit)
+```
+
+## Ability items: the Q model
+
+The `rotation` data are 121 persons judging 10 mental rotation items (1 = correct):
+
+```{r}
+data(rotation)
+fitQ <- diffIRT(rotation[, 11:20], rotation[, 1:10], model = "Q")
+fitQ
+```
+
+In the Q model the drift is $\theta_p / v_i$, so `v[i]` is the item's difficulty: here
+item 4 has the largest `v[i]` and the lowest proportion correct, and item 8 the reverse.
+
+## Person scores
+
+`factest()` estimates each person's $\gamma_p$ and $\theta_p$ from the fitted model.
+There are three types:
+
+* `"MAP"` (the default) gives posterior modes, with standard errors if `se = TRUE`;
+* `"EAP"` gives posterior means, with posterior standard deviations;
+* `"PV"` gives plausible values: random draws from each person's posterior, one set per
+  `npv`.
+
+```{r}
+map <- factest(fit, se = TRUE)
+head(round(map, 3))
+eap <- factest(fit, type = "EAP", se = TRUE)
+cor(map[, "theta[p]"], eap[, "theta[p]"])
+```
+
+Point estimates are shrunk towards the mean, so their variance underestimates the
+population variance. Plausible values do not have this problem. When the model was
+fitted with `se = TRUE`, each set also draws the item parameters from their sampling
+distribution, so analyses of the plausible values account for both sources of
+uncertainty:
+
+```{r}
+set.seed(1)
+pv <- factest(fit, type = "PV", npv = 5)
+c(EAP = var(eap[, "theta[p]"]),
+  PV  = mean(sapply(pv, function(v) var(v[, "theta[p]"]))),
+  model = fit$par[3 * nit + 2]^2)
+```
+
+## Model fit
+
+Four tools check different parts of the model.
+
+`RespFit()` tests the fit of the responses with the limited-information statistic $M_r$
+of Maydeu-Olivares and Joe (2005), here with the moments up to order 2 (the item
+proportions and pairs):
+
+```{r}
+RespFit(fit)
+```
+
+`RTFit()` tests each item's joint distribution of response and response time. The
+response times are binned at the item's predicted deciles, and observed and expected
+proportions are compared for each response × bin cell:
+
+```{r}
+rtf <- RTFit(fit)
+rtf
+```
+
+The responses fit well, but the response times of some items do not, most clearly items 5
+and 10. `rtf$cells` shows which cells are off:
+
+```{r}
+round(rtf$cells[["item 5"]], 3)
+```
+
+On item 5, "no" answers are almost never among the fastest responses, while the model
+predicts as many fast "no" as fast "yes" answers. The diffusion IRT models start each
+process halfway between the boundaries, so they predict the same response time
+distribution for both answers. A bias towards "yes" would produce this pattern;
+start-point bias is not yet part of the model.
+
+`PersonFit()` flags persons whose responses and response times are unlikely under the
+model, for example inattentive responding on part of the test. The statistic is each
+person's log-likelihood, compared with persons simulated from the model who answered the
+same items:
+
+```{r}
+pf <- PersonFit(fit, nsim = 500, seed = 1)
+pf
+```
+
+About as many persons are flagged as expected by chance, so there is little sign of
+aberrant responding.
+
+`QQdiff()` plots each item's observed response time distribution against the predicted
+one, as a histogram and a QQ plot. Items 3 and 5:
+
+```{r, fig.height = 5}
+QQdiff(fit, items = c(3, 5))
+```
+
+## Prediction and simulation
+
+`predict()` gives the expected probability of a "yes" (correct) response and the
+expected response time for each item. Without person parameters these are averaged over
+the population; with them, they are given per person:
+
+```{r}
+predict(fit)
+predict(fit, gamma = c(.8, 1.25), theta = c(-1, 1))
+```
+
+`fitted()` uses each person's factor scores, and `simulate()` draws new data sets from
+the fitted model, keeping the pattern of missing responses. `simdiff()` simulates from
+any parameter values. For example, a parameter recovery check:
+
+```{r}
+set.seed(2)
+sim <- simdiff(N = 300, nit = 8, model = "D")
+rec <- diffIRT(sim$rt, sim$x, model = "D")
+round(cbind(true = sim$ai, estimate = rec$par[1:8]), 2)
+```
+
+## Settings
+
+Most of the work is in the likelihood, which is computed in C. The settings in `control`
+are:
+
+* `adaptive` (default `TRUE`): adaptive Gauss–Hermite quadrature. Each person's grid is
+  centred and scaled on their posterior. This is needed for accurate
+  $\omega_\gamma$ and standard errors with more than a few items. Use at least `nq = 5`.
+* `nq` (default 7): quadrature points per person parameter.
+* `threads`: the number of OpenMP threads (default: all cores). Use `threads = 1` inside
+  an outer parallel loop. Results do not depend on the number of threads.
+* `eps` (default 1e-6): precision of the series for the diffusion density.
+
+Response times can be in any unit. The estimates of `a[i]`, `v[i]`, `Ter[i]` and
+$\omega_\theta$ change with the unit, but the fit does not.
+
+## Upgrading from diffIRT 1.5
+
+Version 1.6.0 fixes several bugs, some of which change published results. Refitting
+with this version and comparing $-2\log L$ is the easiest check.
+
+* **Defaults.** Adaptive quadrature and `eps = 1e-6` are the defaults.
+  `control = list(adaptive = FALSE, eps = .01)` gives the old likelihood.
+* **Fits that stopped early.** Some fits stopped before the optimum and still reported
+  convergence. This happened with starting values of `Ter` above an item's fastest
+  response, with a variance drifting towards 0, with long tests, and with response times
+  in milliseconds. These fits now reach the optimum.
+* **Standard errors.** Standard errors of the `omega` parameters, of any parameter in
+  models with equality or fixed constraints, and `vcov()` were wrong.
+* **Factor scores.** `factest()` used an incorrect prior.
+* **`RespFit()`.** The Q-model derivatives and the degrees of freedom of both models were
+  wrong.
+
+`NEWS.md` lists every change, with how to restore the old behaviour where that is
+possible.
+
+## References
+
+Maydeu-Olivares, A., & Joe, H. (2005). Limited- and full-information estimation and
+goodness-of-fit testing in $2^n$ contingency tables: A unified framework. *Journal of the
+American Statistical Association, 100*, 1009–1020.
+
+Molenaar, D., Tuerlinckx, F., & van der Maas, H. L. J. (2015). Fitting diffusion item
+response theory models for responses and response times using the R package diffIRT.
+*Journal of Statistical Software, 66*(4), 1–34. doi:10.18637/jss.v066.i04

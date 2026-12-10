@@ -1,4 +1,4 @@
-factest=function(object,start=NULL,se=F, control=list(), type=c("MAP","EAP","PV"), npv=5){
+factest=function(object,start=NULL,se=FALSE, control=list(), type=c("MAP","EAP","PV"), npv=5){
  N=object$N
  nit=object$nit
  rt=object$rt
@@ -18,6 +18,8 @@ factest=function(object,start=NULL,se=F, control=list(), type=c("MAP","EAP","PV"
  con=list(eps=if(is.null(object$control$eps)) .01 else object$control$eps,tol=1e-8,halfwidth=NULL,adaptive=TRUE,threads=object$control$threads,
           nq.eap=21,pv.draws=200,pv.items=NULL)
  con[names(control)]=control
+ if(!is.numeric(con$eps) || length(con$eps)!=1 || !is.finite(con$eps) || con$eps<=0 || con$eps>=1)
+   stop("control$eps should be a single number between 0 and 1.")
  if(!is.null(con$threads)){ oldThreads=setThreads(con$threads); on.exit(setThreads(oldThreads),add=TRUE) }
  if(!is.logical(se)) stop("the 'se' argument should be of type logical")
  type=match.arg(type)
@@ -25,7 +27,7 @@ factest=function(object,start=NULL,se=F, control=list(), type=c("MAP","EAP","PV"
  
   ou=matrix(,N,2)
   for(i in 1:N){
-    xx=calcEZ(mean(x[i,],na.rm=T), var(rt[i,],na.rm=T), mean(rt[i,],na.rm=T), N=ncol(x))
+    xx=calcEZ(mean(x[i,],na.rm=TRUE), var(rt[i,],na.rm=TRUE), mean(rt[i,],na.rm=TRUE), N=ncol(x))
     ou[i,1]=xx[[1]]
     ou[i,2]=xx[[2]]
   }
@@ -76,8 +78,9 @@ factest=function(object,start=NULL,se=F, control=list(), type=c("MAP","EAP","PV"
   dimnames(ret)[[2]]=c("gamma[p]","theta[p]")
   if(se) {
     # objective is -2 log posterior, so var = 2 / second derivative; delta method for exp()
-    varA = 2/resA$hess
-    varV = 2/resV$hess
+    # a non-positive curvature (e.g. an estimate at the edge of the search interval) has no SE
+    varA = ifelse(resA$hess > 0, 2/resA$hess, NA_real_)
+    varV = ifelse(resV$hess > 0, 2/resV$hess, NA_real_)
     seA = parA*sqrt(varA)
     seV = if (model == 2) parV*sqrt(varV) else sqrt(varV)
     ret = cbind(parA, seA, parV, seV)

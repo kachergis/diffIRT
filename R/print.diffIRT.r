@@ -17,6 +17,7 @@ print.diffIRT = function(x,digits=3,...){
   cat("omega[gamma]:",round(sdA,digits),"\n")
   cat("omega[theta]:",round(sdV,digits),"\n")
   cat("---------------------------\n")
+  invisible(x)
 }
 
 

@@ -7,16 +7,17 @@
   This function estimates the person drift rate and person boundary separation for \code{diffIRT} objects.}
 
 \usage{
-factest(object, start=NULL, se=F, control=list(), type=c("MAP","EAP","PV"), npv=5)
+factest(object, start=NULL, se=FALSE, control=list(), type=c("MAP","EAP","PV"), npv=5)
 }
 \arguments{
   \item{object}{ A \code{diffIRT} object for which factor scores need to be estimated.}
   \item{start}{ If \code{NULL} starting values are automatically chosen. Otherwise, \code{start} 
         should be a vector of size 2 x \code{N}, where \code{N} denotes the number of subjects. The first \code{N} elements
         correspond to the starting values for person boundary separation (\code{ap}), the next \code{N} elements correspond 
-        to the starting values for person drift rate (\code{vp}.
-        \code{NA} are allowed.}
-  \item{se}{ Logical; Denoting whether standard errors of the parameters should be estimated (can be time consuming, therefore, default is \code{F}).
+        to the starting values for person drift rate (\code{vp}). The values are on the scale of the latent variables:
+        \code{log(gamma[p])}, and \code{theta[p]} (D model) or \code{log(theta[p])} (Q model).
+        \code{NA} are allowed. Only used for \code{type="MAP"}.}
+  \item{se}{ Logical; Denoting whether standard errors of the parameters should be estimated (default \code{FALSE}).
         For \code{type="EAP"} these are the posterior standard deviations. Ignored for \code{type="PV"}.}
   \item{type}{ \code{"MAP"} (default): posterior modes, as in earlier versions. \code{"EAP"}: posterior means.
         \code{"PV"}: plausible values (random draws from each person's posterior). See \bold{Details}.}
@@ -77,7 +78,7 @@ factest(object, start=NULL, se=F, control=list(), type=c("MAP","EAP","PV"), npv=
   of plausible values, with attribute \code{"items"} saying whether item parameters were drawn.
 }
 \references{ 
-Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passagetimes in Wiener diffusion models.
+Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passage times in Wiener diffusion models.
 \emph{Journal of mathematical psychology}, \bold{53}, 222-230.
 
 Tuerlinckx, F., & De Boeck, P. (2005). Two interpretations of the discrimination parameter. \emph{Psychometrika}, \bold{70}, 629-650.
@@ -86,16 +87,16 @@ van der Maas, H.L.J., Molenaar, D., Maris, G., Kievit, R.A., & Borsboom, D. (201
 On the Relation Between Process Models for 	Decision Making and Latent Variable Models for Individual Differences. 
 \emph{Psychological Review}, \bold{118}, 339-356.
 }
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Version 1.6.0 (faster per-person estimation, corrected prior, adaptive grids, EAP scores and plausible values): George Kachergis.}
 
 \seealso{  
 \code{\link{diffIRT}} for fitting diffusion IRT models.
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.
-\code{\link{QQdiff}} and \link{RespFit} for model fit assesment.
+\code{\link{QQdiff}} and \link{RespFit} for model fit assessment.
 }
 \examples{
-\dontrun{
- # simulate data accroding to D-diffusion model
+\donttest{
+ # simulate data according to D-diffusion model
 data=simdiff(N=100,nit=10,model="D")                   
 
 # fit an unconstrained model

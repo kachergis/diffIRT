@@ -43,9 +43,11 @@
   \code{simulate}: a list of \code{nsim} datasets, each as returned by \code{\link{simdiff}}, with attribute
   \code{"seed"}.
 }
+\author{George Kachergis}
+
 \seealso{\code{\link{diffIRT}}, \code{\link{factest}}, \code{\link{simdiff}}}
 \examples{
-\dontrun{
+\donttest{
 data=simdiff(N=500,nit=10,model="D")
 res=diffIRT(data$rt,data$x,model="D")
 predict(res)                                  # population-level expectations per item

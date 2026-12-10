@@ -15,15 +15,15 @@ simdiff=function(N,nit,ai=NULL,vi=NULL,gamma=NULL,theta=NULL,ter=NULL,model="D",
     if(length(ai)!=nit | length(ap)!=N) 
       stop("Arguments 'N' and 'nit' are not in line with the length of the vectors of true parameter values.\n")
     if(sum((ter<0)*1)!=0)
-      stop("Error: At least one of the true values for 'Ter[i]' is non-possitive.\n")
+      stop("Error: At least one of the true values for 'Ter[i]' is non-positive.\n")
     if(sum((ai<0)*1)!=0)
-      cat("Warning: true values for 'a[i]' are not strictly possitive which is not in line with the D- or Q-diffusion IRT model\n")
+      warning("true values for 'a[i]' are not strictly positive which is not in line with the D- or Q-diffusion IRT model")
     if(sum((ap<0)*1)!=0)
-      cat("Warning: true values for 'gamma[p]' are not strictly possitive which is not in line with the D- or Q-diffusion IRT model\n")
+      warning("true values for 'gamma[p]' are not strictly positive which is not in line with the D- or Q-diffusion IRT model")
     if(model=="Q" & sum((vi<0)*1)!=0)
-      cat("Warning: true values for 'v[i]' are not strictly possitive which is not in line with the Q-diffusion IRT model\n")
+      warning("true values for 'v[i]' are not strictly positive which is not in line with the Q-diffusion IRT model")
     if(model=="Q" & sum((vp<0)*1)!=0)
-      cat("Warning: true values for 'theta[p]' are not strictly possitive which is not in line with the Q-diffusion IRT model\n")
+      warning("true values for 'theta[p]' are not strictly positive which is not in line with the Q-diffusion IRT model")
   }
   else{
     if(is.null(ai) & is.null(vi) & is.null(ap) & is.null(vp) & is.null(ter)){

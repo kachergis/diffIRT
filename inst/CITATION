@@ -1,21 +1,31 @@
-citHeader("To cite diffIRT in publications use:")
-
-citEntry(entry = "Article",
+bibentry(bibtype = "Article",
+  header       = "To cite diffIRT in publications use:",
   title        = "Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the {R} Package {diffIRT}",
-  author       = personList(as.person("Dylan Molenaar"),
-                   as.person("Francis Tuerlinckx"),
+  author       = c(person("Dylan", "Molenaar"),
+                   person("Francis", "Tuerlinckx"),
                    person(c("Han", "L.", "J."), "van der Maas")),
   journal      = "Journal of Statistical Software",
   year         = "2015",
   volume       = "66",
   number       = "4",
   pages        = "1--34",
-  url          = "http://www.jstatsoft.org/v66/i04/",
-
+  doi          = "10.18637/jss.v066.i04",
   textVersion  =
   paste("Dylan Molenaar, Francis Tuerlinckx, Han L. J. van der Maas (2015).",
         "Fitting Diffusion Item Response Theory Models for Responses and Response Times Using the R Package diffIRT.",
         "Journal of Statistical Software, 66(4), 1-34.",
-        "URL http://www.jstatsoft.org/v66/i04/.")
+        "doi:10.18637/jss.v066.i04.")
 )
 
+bibentry(bibtype = "Manual",
+  header       = "To cite this version of the software, use:",
+  title        = "{diffIRT}: Diffusion {IRT} Models for Response and Response Time Data",
+  author       = c(person("Dylan", "Molenaar"), person("George", "Kachergis")),
+  year         = "2026",
+  note         = "R package version 1.6.0",
+  url          = "https://CRAN.R-project.org/package=diffIRT",
+  textVersion  =
+  paste("Dylan Molenaar, George Kachergis (2026).",
+        "diffIRT: Diffusion IRT Models for Response and Response Time Data.",
+        "R package version 1.6.0. URL https://CRAN.R-project.org/package=diffIRT.")
+)

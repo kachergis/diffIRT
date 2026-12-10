@@ -4,9 +4,10 @@
 # The reference distribution is obtained by Monte Carlo: nsim persons are simulated from the
 # fitted model once (person parameters drawn from the population distribution), and for each
 # pattern of answered items their log-likelihood is computed over those items only. Because
-# the observed and simulated statistics are the same function of the data (log-likelihood on
-# a fixed nq x nq Gauss-Hermite grid), the p-values are calibrated whatever the accuracy of
-# that grid, apart from the estimation of the item parameters (small for large N).
+# the observed and simulated statistics are the same function of the data (log-likelihood by
+# the same quadrature), the p-values are calibrated whatever the accuracy of the quadrature;
+# adaptive grids make the statistic itself accurate. (Apart from the estimation of the item
+# parameters, which matters little for large N.)
 # Aberrant persons (e.g. rapid guessing, or responses inconsistent with the RTs) have a low
 # l_i: p is the lower-tail Monte Carlo p-value, lz = (l_i - mean) / sd of the reference.
 # Item parameters estimated with the aberrant persons included can mask them: rapid guesses
@@ -16,25 +17,29 @@
 
 PersonFit=function(object,nsim=1000,seed=NULL,control=list()){
   if(object$conv!=0) stop("The solution in 'object' has not converged.")
-  con=list(nq=11,threads=object$control$threads); con[names(control)]=control
+  con=list(adaptive=TRUE,nq=NULL,passes=5,threads=object$control$threads); con[names(control)]=control
+  if(is.null(con$nq)) con$nq=if(con$adaptive) length(object$A) else 11
   if(!is.null(con$threads)){ oldThreads=setThreads(con$threads); on.exit(setThreads(oldThreads),add=TRUE) }
   if(!is.null(seed)) set.seed(seed)
-  out=list(persons=personStats(object,object$par.log,nsim,con$nq),nsim=nsim,nq=con$nq)
+  out=list(persons=personStats(object,object$par.log,nsim,con$nq,con$adaptive,con$passes),nsim=nsim,nq=con$nq,
+           adaptive=con$adaptive)
   class(out)="PersonFit"
   out
 }
 
 # statistics of all persons in 'object' under parameters 'par' (internal scale)
-personStats=function(object,par,nsim,nq){
-  J=object$nit; N=object$N
+personStats=function(object,par,nsim,nq,adaptive=TRUE,passes=5){
+  J=object$nit; N=object$N; P=3*J+2; eps=object$control$eps
   gq=statmod::gauss.quad(nq,kind="hermite"); A=gq$nodes*sqrt(2); W=gq$weights/sqrt(pi)
+  # Each person's marginal log-likelihood. With adaptive = TRUE the grid of each person is
+  # centred and scaled on their posterior: 'passes' re-centrings starting from the prior,
+  # the same for observed and simulated persons. (Versions before 1.6.0 used a fixed
+  # 11-point grid over the prior, and reported log L below log(1e-300) as log(1e-300).)
   ll=function(rt,x){
     rt[is.na(rt)]=-999; rt[is.na(x)]=-999; x[is.na(x)]=-999
-    r=.C("LLdiff",as.double(rt),as.double(x),as.integer(nrow(rt)),as.integer(J),as.double(par[1:J]),
-         as.double(par[J+1:J]),as.double(par[3*J+1]),as.double(par[3*J+2]),as.double(par[2*J+1:J]),
-         as.integer(object$model),as.double(A),as.double(W),as.integer(nq),as.double(object$control$eps),
-         as.double(-1),LL=double(nrow(rt)),PACKAGE="diffIRT")
-    log(r$LL)
+    n=nrow(rt); aq=NULL
+    if(adaptive) for(k in seq_len(passes)) aq=aqMoments(par,rt,x,n,J,object$model,A,W,nq,eps,par,1:P,aq=aq)
+    calcSubjLL(par,rt,x,n,J,object$model,A,W,nq,eps,NULL,par,1:P,aq=aq)
   }
   l=ll(object$rt,object$score)
   sim=simPersons(par,J,object$model,nsim)        # simulated persons, all items answered
@@ -45,7 +50,8 @@ personStats=function(object,par,nsim,nq){
     i=which(key==k); o=obs[i[1],]
     rt=sim$rt; x=sim$x; rt[,!o]=NA; x[,!o]=NA
     ls=ll(rt,x)
-    mu[i]=mean(ls); sdv[i]=stats::sd(ls)
+    ok=is.finite(ls)
+    mu[i]=mean(ls[ok]); sdv[i]=stats::sd(ls[ok])
     p[i]=sapply(l[i],function(li) (1+sum(ls<=li))/(nsim+1))
   }
   data.frame(ll=l,lz=(l-mu)/sdv,p=p,items=rowSums(obs))

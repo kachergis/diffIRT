@@ -38,7 +38,7 @@ QQdiff(object, items, plot=2, breaks=15, quant=NULL, maxRT=NULL)
   \item{qobs}{ a vector with observed quantiles.}
 }
 \references{ 
-Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passagetimes in Wiener diffusion models.
+Navarro, D.J. & Fuss, I.G. (2009). Fast and accurate calculations for first-passage times in Wiener diffusion models.
 \emph{Journal of mathematical psychology}, \bold{53}, 222-230.
 
 Tuerlinckx, F., & De Boeck, P. (2005). Two interpretations of the discrimination parameter. \emph{Psychometrika}, \bold{70}, 629-650.
@@ -47,7 +47,7 @@ van der Maas, H.L.J., Molenaar, D., Maris, G., Kievit, R.A., & Borsboom, D. (201
 On the Relation Between Process Models for 	Decision Making and Latent Variable Models for Individual Differences. 
 \emph{Psychological Review}, \bold{118}, 339-356.
 }
-\author{ Dylan Molenaar \email{d.molenaar@uva.nl}}
+\author{Dylan Molenaar \email{d.molenaar@uva.nl}. Version 1.6.0 (faster quantiles, corrected predicted density): George Kachergis.}
 
 \seealso{  
 \code{\link{diffIRT}} for fitting diffusion IRT models.
@@ -55,7 +55,7 @@ On the Relation Between Process Models for 	Decision Making and Latent Variable 
 \code{\link{simdiff}} for simulating data according to the D-diffusion or Q-diffusion IRT model.
 }
 \examples{
-\dontrun{
+\donttest{
 # open rotation data
 data(rotation)
 x=rotation[,1:10]
